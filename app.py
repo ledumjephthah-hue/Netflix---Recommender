@@ -58,13 +58,33 @@ title = st.selectbox("Pick a title", sorted(data["title"]), index=None,
 
 if title:
     i = data.index[data["title"] == title][0]
+    selected = data.iloc[i]
+    is_movie = choice == "Movies"
+
+    # The title you picked
+    left, right = st.columns([1, 4])
+    with left:
+        poster = get_poster(selected["title"], selected["release_year"], is_movie)
+        if poster:
+            st.image(poster)
+        else:
+            st.write("No poster")
+    with right:
+        st.markdown(f"**{selected['title']}** ({selected['release_year']})")
+        st.caption(selected["listed_in"])
+        st.write(selected["description"])
+
+    st.divider()
+    st.subheader("More like this")
+
+    # The five recommendations
     scores = cosine_similarity(embeddings[[i]], embeddings)[0]
     top = [j for j in scores.argsort()[::-1] if j != i][:5]
 
     for col, j in zip(st.columns(5), top):
         row = data.iloc[j]
         with col:
-            poster = get_poster(row["title"], row["release_year"], choice == "Movies")
+            poster = get_poster(row["title"], row["release_year"], is_movie)
             if poster:
                 st.image(poster)
             else:
